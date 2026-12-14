@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import re
 import joblib
@@ -9,6 +8,15 @@ from nltk.stem import PorterStemmer
 
 
 ROOT = Path(__file__).resolve().parents[2] / "part_c_text"
+
+DEMO_MESSAGES = {
+    "Spam — Free prize": ("Congratulations! You have won a free prize. Call now to claim your reward.", 1),
+    "Spam — Cash reward": ("URGENT! Claim your FREE cash reward today. Text WIN now.", 1),
+    "Spam — Free holiday": ("You have been selected to receive a free holiday. Claim your prize now!", 1),
+    "Ham — University": ("Are you coming to university tomorrow?", 0),
+    "Ham — Project files": ("Please send me the project files when you get home.", 0),
+    "Ham — Meeting": ("I will call you after the lecture.", 0),
+}
 
 
 @st.cache_resource
@@ -96,10 +104,22 @@ def render():
         ["Logistic Regression", "Linear SVM"]
     )
 
-    message = st.text_area(
-        "Enter your message",
-        placeholder="Type your SMS message here..."
-    )
+    mode = st.radio("Choose input method", ["Demo Examples", "Manual Input"],
+                    horizontal=True, key="text_mode")
+    expected = None
+    if mode == "Demo Examples":
+        choice = st.selectbox("Choose a message", list(DEMO_MESSAGES))
+        sample, label = DEMO_MESSAGES[choice]
+        message = st.text_area("Enter your message", value=sample, key=f"text_demo_{choice}")
+        if message == sample:
+            expected = label
+            st.caption(f"Expected class: {'Spam' if label == 1 else 'Ham'} (illustrative example)")
+    else:
+        message = st.text_area(
+            "Enter your message",
+            placeholder="Type your SMS message here...",
+            key="text_manual"
+        )
 
     if st.button("Predict"):
         if not message.strip():
@@ -127,6 +147,8 @@ def render():
 
                 if prediction is not None:
                     st.caption(f"Model used: {model_name}")
+                    if expected is not None:
+                        st.write("Demo result: " + ("Correct prediction" if prediction == expected else "Incorrect prediction"))
 
             except Exception as e:
                 st.error(f"Prediction failed: {e}")

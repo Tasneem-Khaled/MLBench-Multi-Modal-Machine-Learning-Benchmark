@@ -61,6 +61,12 @@ def show_predictions(car,actual=None):
     fig=px.bar(results,x="Model",y="Price",color="Model",color_discrete_map=colors,text_auto=".3s",title="Model Predictions")
     fig.update_layout(template="plotly_white",height=400,showlegend=False,yaxis_title="Price (INR)")
     st.plotly_chart(fig,use_container_width=True)
+    if actual is not None:
+        errors=results.copy()
+        errors["Absolute error (INR)"]=(errors["Price"]-actual).abs()
+        if actual != 0:
+            errors["Absolute percentage error (%)"]=errors["Absolute error (INR)"]/abs(actual)*100
+        st.dataframe(errors.round(2),hide_index=True,use_container_width=True)
     st.caption("The ensemble averages Linear Regression and KNN. Estimates are based on the dataset's historical price range (up to model year 2020).")
 
 
@@ -70,13 +76,14 @@ def render():
     df=load_data()
 
     demos={"Maruti Omni — 2012":4,"Maruti Alto K10 — 2018":9,"Maruti Swift Dzire — 2015":3,"Hyundai i20 — 2018":5}
-    choice=st.selectbox("Choose a car",["Custom input",*demos])
+    mode=st.radio("Choose input method",["Demo Examples","Manual Input"],horizontal=True,key="num_mode")
 
-    if choice!="Custom input":
+    if mode=="Demo Examples":
+        choice=st.selectbox("Choose a car",list(demos))
         X_demo,y_demo=load_demo_data()
         i=demos[choice]
         car=X_demo.iloc[[i]]
-        st.caption("Selected example from the held-out dataset. Specifications are loaded exactly as recorded.")
+        st.caption("Selected example from the held-out dataset. Specifications are loaded exactly as recorded. Individual demo errors are not overall test metrics.")
         details=car.drop(columns=["age_squared","km_per_year","power_to_engine"]).iloc[0]
         st.table(details.astype(str).rename("Value").to_frame())
         if st.button("Predict Price"):

@@ -15,6 +15,14 @@ from skimage.feature import hog
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / "part_b_images" / "models" / "part_b"
 SPLIT_FILE = ROOT / "part_b_images" / "processed" / "splits" / "splits.npz"
+DEMO_DIR = ROOT / "gui" / "examples" / "images"
+DEMO_IMAGES = {
+    "forest": ["20056.jpg", "20062.jpg", "20082.jpg"],
+    "glacier": ["20059.jpg", "20111.jpg", "20142.jpg"],
+    "mountain": ["20058.jpg", "20123.jpg", "20144.jpg"],
+    "sea": ["20072.jpg", "20077.jpg", "20081.jpg"],
+    "street": ["20069.jpg", "20079.jpg", "20080.jpg"],
+}
 FILES = {
     "preprocessor": "preprocessor.joblib",
     "knn": "knn_classifier.joblib",
@@ -90,7 +98,7 @@ def cluster_label_map(models):
     }
 
 
-def show_predictions(result):
+def show_predictions(result, actual=None):
     st.subheader("Prediction Results")
     col1, col2 = st.columns(2)
     for col, name, title in ((col1, "logreg", "Logistic Regression"), (col2, "knn", "KNN")):
@@ -99,6 +107,11 @@ def show_predictions(result):
             st.metric("Predicted class", result[name]["label"])
             if result[name]["confidence"] is not None:
                 st.metric("Confidence", f'{result[name]["confidence"]:.2%}')
+            if actual is not None:
+                if result[name]["label"] == actual:
+                    st.success("Correct prediction")
+                else:
+                    st.warning("Incorrect prediction")
     for name, title in (("logreg", "Logistic Regression"), ("knn", "KNN")):
         probabilities = result[name]["probabilities"]
         if probabilities:
@@ -135,7 +148,9 @@ def show_clustering_evaluation(models):
     test_clusters = models["kmeans"].predict(models["test_X"])
     mapping = cluster_label_map(models)
     mapped_predictions = np.asarray([mapping[int(cluster)] for cluster in test_clusters])
-    score = silhouette_score(models["test_X"], test_clusters)
+    # Use the same feature space as the saved K-Means pipeline (L2 normalization).
+    test_normalized = models["kmeans"][:-1].transform(models["test_X"])
+    score = silhouette_score(test_normalized, test_clusters)
     st.metric("K-Means test silhouette score", f"{score:.4f}")
     st.metric("K-Means mapped test accuracy", f"{accuracy_score(y_test, mapped_predictions):.1%}")
     st.caption("Each cluster is assigned the most frequent true class among training images in that cluster.")
@@ -174,7 +189,8 @@ def show_clustering(files, models):
     st.plotly_chart(px.bar(chart_data, x="Cluster", y="Images", text="Images",
                            title="Uploaded images per cluster"), use_container_width=True)
     if len(set(cluster_ids)) > 1 and len(set(cluster_ids)) < len(cluster_ids):
-        st.metric("Uploaded image silhouette score", f"{silhouette_score(X, cluster_ids):.4f}")
+        normalized = models["kmeans"][:-1].transform(X)
+        st.metric("Uploaded image silhouette score", f"{silhouette_score(normalized, cluster_ids):.4f}")
 
 
 def render():
@@ -200,20 +216,67 @@ def render():
 
     classification_tab, clustering_tab = st.tabs(["Image Classification", "K-Means Clustering"])
     with classification_tab:
-        uploaded = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "bmp"], key="classify")
-        if uploaded:
-            image = Image.open(uploaded).convert("RGB")
+        mode = st.radio("Choose input method", ["Demo Examples", "Manual Upload"],
+                        horizontal=True, key="image_mode")
+        image = None
+        actual = None
+        if mode == "Demo Examples":
+            actual = st.selectbox("Choose image class", list(DEMO_IMAGES), key="demo_class")
+            choices = DEMO_IMAGES[actual].copy()
+            if actual == "glacier":
+                choices.append("20087.jpg")
+            filename = st.selectbox("Choose test image", choices, key=f"demo_image_{actual}")
+            path = DEMO_DIR / actual / filename
+            st.caption(f"Actual class: {actual}. Selected demo images are not an overall accuracy estimate.")
+            if filename == "20087.jpg":
+                st.caption("Challenge example: the recorded classifiers disagreed on this image.")
+            if path.is_file():
+                try:
+                    image = Image.open(path).convert("RGB")
+                except Exception as error:
+                    st.error(f"Could not open demo image: {error}")
+            else:
+                st.warning(f"Missing demo image: {actual}/{filename}")
+        else:
+            uploaded = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "bmp"], key="classify")
+            if uploaded is not None:
+                try:
+                    image = Image.open(uploaded).convert("RGB")
+                except Exception as error:
+                    st.error(f"Could not open image: {error}")
+        if image is not None:
             st.image(image, width=300)
             if st.button("Classify image"):
-                show_predictions(predict_image(image, models))
+                try:
+                    show_predictions(predict_image(image, models), actual)
+                except Exception as error:
+                    st.error(f"Classification failed: {error}")
         st.divider()
         show_classifier_evaluation(models)
     with clustering_tab:
         show_clustering_evaluation(models)
         st.divider()
-        files = st.file_uploader("Try clustering your own images", type=["jpg", "jpeg", "png", "bmp"],
-                                 accept_multiple_files=True, key="cluster")
-        if files and st.button("Cluster uploaded images"):
+        mode = st.radio("Choose clustering input", ["Demo Dataset", "Manual Upload"],
+                        horizontal=True, key="cluster_mode")
+        files = []
+        if mode == "Demo Dataset":
+            groups = {
+                "All five classes — 15 images": list(DEMO_IMAGES),
+                "Forest and Sea — 6 images": ["forest", "sea"],
+                "Glacier and Mountain — 6 images": ["glacier", "mountain"],
+            }
+            group = st.selectbox("Choose demo dataset", list(groups), key="cluster_group")
+            files = [DEMO_DIR / label / name for label in groups[group] for name in DEMO_IMAGES[label]]
+            missing = [f"{p.parent.name}/{p.name}" for p in files if not p.is_file()]
+            if missing:
+                st.warning("Missing demo images: " + ", ".join(missing))
+                files = []
+            else:
+                st.caption(f"{len(files)} original test images selected. Cluster assignments are calculated live.")
+        else:
+            files = st.file_uploader("Try clustering your own images", type=["jpg", "jpeg", "png", "bmp"],
+                                     accept_multiple_files=True, key="cluster")
+        if files and st.button("Cluster images"):
             try:
                 show_clustering(files, models)
             except Exception as error:
