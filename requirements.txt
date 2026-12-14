@@ -3,3 +3,10 @@ pandas
 numpy
 matplotlib
 seaborn
+streamlit
+scikit-learn
+scikit-image
+joblib
+plotly
+Pillow
+nltk

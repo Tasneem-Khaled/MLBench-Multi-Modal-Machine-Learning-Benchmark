@@ -1,258 +1,255 @@
 # MLBench — Multi-Modal Machine Learning Benchmark
 
-A comparative machine learning project exploring different algorithms across numerical, image, and text data. The project covers the complete machine learning workflow, from data exploration and preprocessing to model training, hyperparameter tuning, evaluation, and deployment through a simple graphical user interface.
+MLBench is a university machine learning project that compares supervised and unsupervised learning across numerical, image, and text data. It covers data exploration, preprocessing, feature extraction, model training, hyperparameter tuning, evaluation, and interactive prediction through a unified Streamlit application.
 
-## Overview
+## Project Overview
 
-MLBench aims to explore how different machine learning algorithms perform on different types of data and understand the strengths, limitations, and behavior of each model.
+| Part | Task | Models |
+|---|---|---|
+| A — Numerical | Used-car price prediction (INR) | Linear Regression, NumPy Linear Regression, KNN Regressor, Ensemble |
+| B — Images | Scene classification and clustering | Logistic Regression, KNN Classifier, K-Means |
+| C — Text | SMS spam detection | Logistic Regression, Linear SVM, Ensemble |
+| D — GUI | Interactive inference and model comparison | Streamlit |
 
-The project consists of three machine learning tasks:
+## Datasets
 
-- **Numerical Data:** Regression to predict a continuous target value.
-- **Image Data:** Image classification into multiple categories.
-- **Text Data:** Text classification into different labels.
+| Part | Dataset | Source |
+|---|---|---|
+| A | Vehicle Dataset from CarDekho | [Kaggle](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho) |
+| B | Intel Image Classification | [Kaggle](https://www.kaggle.com/datasets/puneet6060/intel-image-classification/) |
+| C | SMS Spam Collection | [Kaggle](https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset) |
 
-Each task includes data preprocessing, feature extraction where applicable, model training, hyperparameter tuning, evaluation on unseen test data, and comparison between models.
+The numerical and text datasets are included in their respective `data/` directories. The full image dataset and generated intermediate image files are excluded from Git because of their size. Selected demo images, saved models and the image evaluation split are included.
 
-## Team Members & Contributions
+## Methodology and Results
 
-| Member | Name | GitHub | Responsibilities |
-|---|---|---|---|
-| Member 1 | Jana (0xJana) | [@0xJana](GITHUB_PROFILE_LINK) | Numerical EDA & cleaning, Linear Regression, evaluation & plots, Linear Regression from Scratch ⭐, Numerical GUI |
-| Member 2 | Tasneem Khaled | [@Tasneem-Khaled](https://github.com/Tasneem-Khaled) | Numerical encoding & scaling, KNN Regressor & tuning, evaluation & plots, Ensemble ⭐, Image GUI |
-| Member 3 | Jana Darwish | [@janaadarwish](https://github.com/janaadarwish) | Image loading & resizing, Logistic Regression & tuning, model evaluation, K-Means & tuning |
-| Member 4 | Ahmed Hassan | [@Ahmed-Hassan2005](https://github.com/Ahmed-Hassan2005) | Image normalization & feature extraction, KNN Classifier & tuning, model evaluation, K-Means evaluation & Silhouette Score |
-| Member 5 | Abdulrahman Ahmed | [@AbdelrahmanAhmed301](https://github.com/AbdelrahmanAhmed301) | Text cleaning, Logistic Regression & tuning, model evaluation, Text GUI |
-| Member 6 | Abdulrahman Alwakeel | [@alwakeeeel](https://github.com/alwakeeeel) | TF-IDF, Linear SVM & tuning, model evaluation, final GUI integration |
+### Part A — Numerical Regression
 
+The target is the used car's selling price in Indian rupees (INR). The workflow includes exploratory analysis, missing-value handling, conversion of numerical attributes, categorical encoding, scaling and feature engineering. Linear Regression is also implemented using NumPy as a from-scratch bonus. The numerical ensemble averages the predictions of Linear Regression and KNN.
 
-## Project Objectives
+Models are compared using MAE, RMSE, R², actual-versus-predicted plots and residual analysis. The following results are from `04_models_comparison.ipynb` on the final test set.
 
-- Perform exploratory data analysis (EDA) on real-world datasets.
-- Handle missing values, categorical variables, and data inconsistencies.
-- Apply appropriate preprocessing techniques for numerical, image, and text data.
-- Extract meaningful features from images and text.
-- Train and compare different machine learning algorithms.
-- Tune model hyperparameters using validation data.
-- Evaluate models using appropriate performance metrics.
-- Apply unsupervised learning using K-Means clustering.
-- Save trained models and use them to make predictions on new inputs.
-- Develop a simple GUI to interact with the trained models.
+| Model | MAE (INR) ↓ | RMSE (INR) ↓ | R² ↑ |
+|---|---:|---:|---:|
+| Linear Regression | 84,846.55 | 172,360.37 | 0.8911 |
+| Linear Regression (NumPy) | 87,446.07 | 173,737.32 | 0.8894 |
+| KNN Regressor | 85,587.94 | 171,041.60 | 0.8928 |
+| **Ensemble** | **76,555.63** | **151,793.07** | **0.9156** |
 
-## Project Parts
+The ensemble achieves the lowest MAE and RMSE and the highest R² in the final comparison. Individual predictions can still favor a different model.
 
-### Part A — Numerical Data (Regression)
+### Part B — Image Classification and Clustering
 
-Predict a continuous numerical value using two regression algorithms.
+Five scene classes are used: **forest, glacier, mountain, sea and street**. The buildings class is excluded.
 
-**Models:**
-- Linear Regression
-- K-Nearest Neighbors (KNN) Regressor
+- Images are converted to RGB, resized to 128 × 128 and normalized to the [0, 1] range.
+- HOG (1,764 features) and RGB histograms (48 features) produce 1,812 features per image.
+- StandardScaler and PCA (95% explained variance) reduce the representation to 415 features; the transformations are fitted using training data only.
+- A balanced subset of 3,500 images is split into 2,450 training, 525 validation and 525 internal test images. A separate external test set contains 2,563 images.
+- Logistic Regression is tuned over regularization parameter C; the selected value is 0.001. KNN is tuned over neighbor count, weights and distance metric; the selected configuration is k=5, uniform weights and Euclidean distance.
 
-**Workflow:**
-- Exploratory Data Analysis
-- Data cleaning and missing-value handling
-- Encoding categorical features
-- Feature scaling
-- Training, validation, and test splitting
-- Hyperparameter tuning
-- Model evaluation and comparison
+| Model | Validation accuracy | Internal test accuracy | External test accuracy |
+|---|---:|---:|---:|
+| **Logistic Regression** | **75.4%** | **79.81%** | **73.98%** |
+| KNN Classifier | 55.0% | 57.14% | 52.40% |
 
-**Evaluation Metrics:**
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-- R² Score
-- Predicted vs. Actual plots
+Logistic Regression generalizes better in the recorded classification experiments. KNN shows substantial confusion between scene categories, especially street and forest. Confusion matrices and per-class precision, recall and F1-scores are available in the saved evaluation outputs.
 
-### Part B — Image Data (Classification)
+#### K-Means
 
-Classify images into 3–5 categories using supervised and unsupervised learning.
+K-Means groups images without using class labels during fitting. Clusters are mapped to their majority training class afterward for evaluation. The saved pipeline uses L2 normalization before clustering.
 
-**Models:**
-- Logistic Regression
-- K-Nearest Neighbors (KNN) Classifier
-- K-Means Clustering (unsupervised learning)
+| Metric | Internal test set (525 images) |
+|---|---:|
+| Number of clusters | 5 |
+| Mapped accuracy | 66.5% |
+| Silhouette score | 0.0444 |
 
-**Workflow:**
-- Image exploration
-- Image resizing
-- Pixel normalization
-- Feature extraction
-- Training and validation
-- Hyperparameter tuning
-- K-Means clustering and cluster-to-label mapping
-- Model evaluation and comparison
+| Cluster | Mapped class |
+|---|---|
+| 0 | Mountain |
+| 1 | Glacier |
+| 2 | Sea |
+| 3 | Street |
+| 4 | Forest |
 
-**Evaluation Metrics:**
-- Accuracy
-- Confusion Matrix
-- Precision
-- Recall
-- F1-score
-- Silhouette Score (for K-Means)
+The low silhouette score indicates overlapping clusters in the feature space. The selected 15-image GUI demonstration is illustrative and does not represent overall test accuracy.
 
-### Part C — Text Data (Classification)
+### Part C — Text Classification
 
-Classify text samples into their corresponding categories using text-processing and machine learning techniques.
+The task is binary SMS classification: **Ham (0)** and **Spam (1)**. Cleaning includes lowercasing, removing HTML tags, URLs, punctuation and numbers, stopword filtering and Porter stemming. Bag of Words and TF-IDF were explored; the final models use TF-IDF.
 
-**Models:**
-- Logistic Regression
-- Linear Support Vector Machine (Linear SVM)
+After cleaning and duplicate removal, the dataset contains 5,155 messages (4,513 Ham and 642 Spam). The stratified split contains 4,124 training and 1,031 test messages. The final training vocabulary contains 5,591 features. Hyperparameters are selected using training-set cross-validation with F1 scoring. The final comparison uses Logistic Regression (C=1000), Linear SVM (C=10) and an ensemble.
 
-**Workflow:**
-- Text cleaning and normalization
-- Lowercasing
-- Removing punctuation, numbers, stopwords, and HTML tags when applicable
-- Feature extraction using Bag of Words or TF-IDF
-- Training, validation, and test splitting
-- Hyperparameter tuning
-- Model evaluation and comparison
+| Model | Test accuracy | Spam precision | Spam recall | Spam F1 |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 98.55% | 0.9748 | 0.9063 | 0.9393 |
+| **Linear SVM** | **98.93%** | **0.9916** | **0.9219** | **0.9555** |
+| Ensemble | 98.64% | 0.9914 | 0.8984 | 0.9426 |
 
-**Evaluation Metrics:**
-- Accuracy
-- Confusion Matrix
-- Precision
-- Recall
-- F1-score per class
-
-## GUI
-
-The project includes a simple graphical user interface that allows users to interact with the trained models.
-
-The application provides:
-
-- Numerical input for regression predictions.
-- Image upload for image classification.
-- Text input for text classification.
-
-The GUI loads previously trained and saved models without retraining them.
+Linear SVM gives the best recorded accuracy and spam F1-score. The ensemble does not improve upon the strongest individual text classifier.
 
 ## Repository Structure
 
 ```text
-MLBench/
-├── datasets/
-│   ├── numerical/
-│   ├── images/
-│   └── text/
-│
+MLBench-Multi-Modal-Machine-Learning-Benchmark/
+├── admin/
+│   ├── contribution_table.md
+│   └── cover_sheet.docx
 ├── part_a_numerical/
-│   ├── notebooks/
-│   ├── src/
-│   └── results/
-│
+│   ├── 01_eda.ipynb
+│   ├── 02_preprocessing.ipynb
+│   ├── 03_encoding_scaling.ipynb
+│   ├── 04_models_comparison.ipynb
+│   ├── data/processed/
+│   ├── linear_regression/
+│   ├── knn_regression/
+│   └── ensemble/
 ├── part_b_images/
-│   ├── notebooks/
-│   ├── src/
-│   └── results/
-│
+│   ├── data.ipynb
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_preprocessing_features.ipynb
+│   ├── 03_models_tuning.ipynb
+│   ├── 04_kmeans_clustering.ipynb
+│   ├── figures/
+│   ├── models/part_b/
+│   └── processed/splits/splits.npz
 ├── part_c_text/
-│   ├── notebooks/
-│   ├── src/
-│   └── results/
-│
-├── models/
-│   ├── numerical/
-│   ├── images/
-│   └── text/
-│
+│   ├── data/
+│   ├── Logistic_Regression_.ipynb
+│   ├── Linear_SVM_Member6.ipynb
+│   ├── model_comparison.csv
+│   └── saved model files (.pkl)
 ├── gui/
 │   ├── app.py
-│   └── pages/
-│
+│   ├── examples/images/
+│   └── tabs/
+│       ├── tab_numerical.py
+│       ├── tab_image.py
+│       └── tab_text.py
 ├── report/
-├── docs/
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## Technologies Used
+## Installation and Running the GUI
 
-- **Python**
-- **NumPy** — Numerical computations
-- **Pandas** — Data manipulation and analysis
-- **Matplotlib & Seaborn** — Data visualization
-- **Scikit-learn** — Machine learning algorithms, preprocessing, and evaluation
-- **OpenCV / Pillow** — Image preprocessing
-- **NLTK** — Text preprocessing
-- **Streamlit / Gradio / Tkinter** — GUI development
-- **Jupyter Notebook** — Experimentation and analysis
-- **Git & GitHub** — Version control and collaboration
-
-## Methodology
-
-For each dataset, the following workflow is followed:
-
-1. Explore and understand the raw dataset.
-2. Perform data cleaning and preprocessing.
-3. Split the data into training, validation, and test sets.
-4. Extract or transform features when needed.
-5. Train the required models.
-6. Tune hyperparameters using validation data.
-7. Evaluate the final models on the test set.
-8. Compare model performance and analyze errors.
-9. Save the trained models.
-10. Integrate the models into the GUI.
-
-All data splits use fixed random seeds to ensure reproducibility. The test set is kept separate during model selection and is used for final evaluation only.
-
-## Installation
-
-Clone the repository:
+Python 3.12 is recommended for the environment used in the local demonstrations. Run the commands from the repository root.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/MLBench.git
-cd MLBench
+git clone https://github.com/janaadarwish/MLBench-Multi-Modal-Machine-Learning-Benchmark.git
+cd MLBench-Multi-Modal-Machine-Learning-Benchmark
+python -m venv .venv
 ```
 
-Install the required packages:
+Activate the virtual environment (Windows PowerShell):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-## Running the Project
-
-### Notebooks
-
-Navigate to the notebook directory of the part you want to explore and run the notebooks in order.
-
-### GUI
-
-After training and saving the models, launch the application using:
+Install the dependencies:
 
 ```bash
-streamlit run gui/app.py
+python -m pip install -r requirements.txt
+python -m pip install streamlit scikit-learn scikit-image joblib plotly Pillow nltk jupyter ipykernel
+python -m nltk.downloader stopwords
 ```
 
-> The GUI uses the saved models and preprocessing objects. Training is performed separately in the notebooks or training scripts.
+The second install command supplies dependencies missing from the original requirements file; it can be omitted once the requirements file is complete. Use the same scikit-learn version used to train the saved models wherever possible, because serialized models are not guaranteed to work across versions.
 
-## Results
+Launch the application:
 
-The results section will contain the performance evaluation and comparison of the trained models across all three tasks.
+```bash
+python -m streamlit run gui/app.py
+```
 
-| Task | Models | Evaluation |
-|---|---|---|
-| Numerical Regression | Linear Regression, KNN Regressor | MAE, RMSE, R² |
-| Image Classification | Logistic Regression, KNN Classifier | Accuracy, Precision, Recall, F1, Confusion Matrix |
-| Image Clustering | K-Means | Silhouette Score, Cluster-to-Label Mapping |
-| Text Classification | Logistic Regression, Linear SVM | Accuracy, Precision, Recall, F1, Confusion Matrix |
+Open the local URL printed in the terminal (normally `http://localhost:8501`). The GUI loads saved models and preprocessing objects rather than retraining them. The complete raw image dataset is not required for GUI demos when the saved assets and image split are present.
 
-Detailed results, visualizations, and discussion will be added as the project progresses.
+### GUI Features
 
-## Team Contributions
+- **Numerical:** select a dataset example or manually enter car specifications; compare four predicted prices and view a prediction chart.
+- **Image Classification:** select a demo image or upload a new image; compare Logistic Regression and KNN predictions, confidence scores and evaluation metrics.
+- **K-Means:** choose a demo image group or upload multiple images; view cluster assignments, mapped labels, cluster sizes and silhouette score when defined.
+- **Text:** select a demo SMS or type a custom message; choose Logistic Regression or Linear SVM to predict Spam or Ham. Probability confidence is displayed only when supported by the selected model.
 
-Each team member contributes to different stages of the project, including preprocessing, feature extraction, model implementation, tuning, evaluation, GUI development, documentation, and testing.
+### Manual Testing
 
-Individual contributions will be documented in the final project report.
+Selected GUI examples were tested for car-price prediction, image classification, clustering and SMS classification. Both image classifiers correctly identified selected Forest and Street examples. The 15-image K-Means demo produced five groups of three images. Both text classifiers correctly classified selected Ham and Spam messages. Demo results are separate from the full test-set metrics reported above.
 
-## Academic Integrity
+## Reproducing the Notebook Experiments
 
-All implementations, experiments, preprocessing pipelines, and analysis are developed and understood by the team members. Official documentation and course materials are used as references.
+Start Jupyter from the repository root:
 
-Every team member is expected to understand the methodology and implementation of all project parts.
+```bash
+python -m jupyter lab
+```
+
+### A — Numerical
+
+Run the notebooks in dependency order, using the notebook's own directory as the working directory:
+
+1. `part_a_numerical/01_eda.ipynb`
+2. `part_a_numerical/02_preprocessing.ipynb`
+3. `part_a_numerical/03_encoding_scaling.ipynb`
+4. `part_a_numerical/linear_regression/01_model_training.ipynb`
+5. `part_a_numerical/linear_regression/02_evaluation_plots.ipynb`
+6. `part_a_numerical/linear_regression/03_from_scratch.ipynb`
+7. `part_a_numerical/knn_regression/01_knn_regressor_tuning.ipynb`
+8. `part_a_numerical/knn_regression/02_evaluation_plots.ipynb`
+9. `part_a_numerical/ensemble/01_ensemble_model.ipynb`
+10. `part_a_numerical/04_models_comparison.ipynb`
+
+### B — Images
+
+Download the Intel dataset from the link above or use `part_b_images/data.ipynb` to download it using KaggleHub. The download notebook prints the dataset location; it does not automatically populate the expected training and test directories.
+
+Copy the class folders from the downloaded `seg_train/seg_train/` and `seg_test/seg_test/` directories into `part_b_images/data/train/` and `part_b_images/data/test/`, respectively. Each should contain the class folders directly, not an additional nested `seg_train` or `seg_test` folder. The notebooks select the five required classes.
+
+Run in order from `part_b_images/`:
+
+1. `01_data_exploration.ipynb`
+2. `02_preprocessing_features.ipynb`
+3. `03_models_tuning.ipynb`
+4. `04_kmeans_clustering.ipynb`
+
+Keep generated image data local. Do not commit the entire raw or processed dataset. If retraining, keep the saved preprocessor, models, evaluation split and reported results synchronized.
+
+### C — Text
+
+The raw SMS dataset is available at `part_c_text/data/spam.csv`.
+
+1. Run `Logistic_Regression_.ipynb` for cleaning, feature comparison, tuning and Logistic Regression.
+2. Run `Linear_SVM_Member6.ipynb` for TF-IDF, Linear SVM tuning, ensemble and final model comparison.
+
+The text notebooks contain Google Colab upload and Google Drive paths. Run them in Colab with the expected files or adapt those paths to the local `part_c_text/` files before running in Jupyter. The GUI itself uses repository-relative paths and does not require Colab.
+
+## Team Members and Contributions
+
+| Member | Name | GitHub | Contribution |
+|---|---|---|---|
+| 1 | Tasneem Khaled | [@Tasneem-Khaled](https://github.com/Tasneem-Khaled) | Numerical EDA/cleaning, Linear Regression, plots, NumPy scratch, Numerical GUI |
+| 2 | Jana (0xJana) | [@0xJana](https://github.com/0xJana) | Numerical encoding/scaling, KNN regression and tuning, evaluation and plots, Ensemble, Image GUI |
+| 3 | Jana Darwish | [@janaadarwish](https://github.com/janaadarwish) | Image loading/resizing, Logistic Regression and tuning, evaluation, K-Means and tuning |
+| 4 | Ahmed Hassan | [@Ahmed-Hassan2005](https://github.com/Ahmed-Hassan2005) | Image normalization and feature extraction, KNN classification and tuning, evaluation, K-Means evaluation and Silhouette Score |
+| 5 | Abdulrahman Ahmed | [@AbdelrahmanAhmed301](https://github.com/AbdelrahmanAhmed301) | Text cleaning, Logistic Regression and tuning, evaluation, Text GUI |
+| 6 | Abdulrahman Alwakeel | [@alwakeeeel](https://github.com/alwakeeeel) | TF-IDF, Linear SVM and tuning, evaluation, final GUI integration |
+
+## Technologies
+
+Python · NumPy · pandas · scikit-learn · scikit-image · Pillow · NLTK · Matplotlib · Seaborn · Plotly · Streamlit · Joblib · Jupyter · Git/GitHub
+
+## Report
+
+The project documentation and final report belong in the `report/` directory. The contribution table and cover sheet belong in `admin/`.
 
 ---
 
-**Course Project — Machine Learning**  
-Academic Year 2026–2027
+**Machine Learning Course Project — Academic Year 2026–2027**
