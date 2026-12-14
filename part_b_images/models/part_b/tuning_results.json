@@ -348,7 +348,7 @@
   "logistic_regression_grid": [
     {
       "C": 0.001,
-      "train_accuracy": 0.8408163265306122,
+      "train_accuracy": 0.8412244897959184,
       "val_accuracy": 0.7542857142857143
     },
     {
@@ -369,12 +369,12 @@
     {
       "C": 10,
       "train_accuracy": 1.0,
-      "val_accuracy": 0.6533333333333333
+      "val_accuracy": 0.6552380952380953
     },
     {
       "C": 100,
       "train_accuracy": 1.0,
-      "val_accuracy": 0.6533333333333333
+      "val_accuracy": 0.6514285714285715
     }
   ]
 }

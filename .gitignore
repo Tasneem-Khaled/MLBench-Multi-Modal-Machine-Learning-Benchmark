@@ -23,3 +23,16 @@ datasets/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Image Dataset
+/part_b_images/data/
+
+# Generated Image Data
+/part_b_images/processed/*
+!/part_b_images/processed/splits/
+/part_b_images/processed/splits/*
+!/part_b_images/processed/splits/splits.npz
+/part_b_images/cleaned_data/
+
+# IDE Backup
+.idea_backup/
