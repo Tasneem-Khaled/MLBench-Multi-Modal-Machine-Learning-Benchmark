@@ -1,0 +1,75 @@
+{
+  "n_clusters": 5,
+  "normalization": "l2",
+  "train_silhouette": 0.04432879388332367,
+  "train_adjusted_rand_score": 0.3684740029171133,
+  "train_nmi": 0.4146599681939816,
+  "test_silhouette": 0.044433534145355225,
+  "test_adjusted_rand_score": 0.4071981664719491,
+  "test_nmi": 0.45602751521252455,
+  "k_search": [
+    {
+      "n_clusters": 2,
+      "silhouette": 0.1241560429,
+      "inertia": 2120.0808105469,
+      "ARI": 0.2533435863,
+      "NMI": 0.3370102959
+    },
+    {
+      "n_clusters": 3,
+      "silhouette": 0.081741862,
+      "inertia": 2044.7283935547,
+      "ARI": 0.3053829812,
+      "NMI": 0.3763338081
+    },
+    {
+      "n_clusters": 4,
+      "silhouette": 0.0487402007,
+      "inertia": 2008.0068359375,
+      "ARI": 0.3905070258,
+      "NMI": 0.4590337748
+    },
+    {
+      "n_clusters": 5,
+      "silhouette": 0.0443287939,
+      "inertia": 1976.7341308594,
+      "ARI": 0.3684740029,
+      "NMI": 0.4146599682
+    },
+    {
+      "n_clusters": 6,
+      "silhouette": 0.0443255268,
+      "inertia": 1952.3369140625,
+      "ARI": 0.3516340083,
+      "NMI": 0.3957439774
+    },
+    {
+      "n_clusters": 7,
+      "silhouette": 0.0355756693,
+      "inertia": 1929.8522949219,
+      "ARI": 0.3045421926,
+      "NMI": 0.3910256825
+    },
+    {
+      "n_clusters": 8,
+      "silhouette": 0.0252143126,
+      "inertia": 1909.8608398438,
+      "ARI": 0.2902597026,
+      "NMI": 0.3843262844
+    },
+    {
+      "n_clusters": 9,
+      "silhouette": 0.0229267646,
+      "inertia": 1896.9075927734,
+      "ARI": 0.278322417,
+      "NMI": 0.3682822073
+    },
+    {
+      "n_clusters": 10,
+      "silhouette": 0.0190305095,
+      "inertia": 1885.8400878906,
+      "ARI": 0.2463104498,
+      "NMI": 0.3636567729
+    }
+  ]
+}
